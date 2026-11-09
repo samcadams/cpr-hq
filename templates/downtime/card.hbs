@@ -35,11 +35,11 @@
     {{!-- No column wrappers: the blocks flow into two balanced columns (CSS columns). --}}
     <div class="ls-block ls-lifestyle">
       <h4><i class="fa-solid fa-utensils"></i> {{localize "CPRHQ.Lifestyle.title"}}</h4>
-      {{!-- Name and cost: only the GM types them (read-only for players); "Choose Template" fills both in. --}}
+      {{!-- Name and cost: only the GM types them (read-only for players); "Template" picks one in a dialog. --}}
       <div class="ls-custom">
         <input type="text" data-ls="description" value="{{lifestyle.description}}" placeholder="{{localize 'CPRHQ.Lifestyle.description'}}" {{#unless canEditValues}}readonly{{/unless}}>
         <input type="number" data-ls="cost" value="{{lifestyle.cost}}" min="0" step="1" {{#unless canEditValues}}readonly{{/unless}}><span>eb</span>
-        {{#if editable}}{{> "cpr-hq.lifestyle-template-pick" presetOptions}}{{/if}}
+        {{#if editable}}<button type="button" class="ls-pick-btn" data-ls-act="chooseTemplate"><i class="fa-solid fa-list"></i> {{localize "CPRHQ.Lifestyle.template"}}</button>{{/if}}
       </div>
       {{#if presetDescription}}<p class="ls-preset-desc">{{presetDescription}}</p>{{/if}}
       {{#if presetDetails}}
@@ -115,7 +115,7 @@
         <div class="ls-custom">
           <input type="text" data-ls="pet-description" value="{{description}}" placeholder="{{localize 'CPRHQ.Lifestyle.description'}}" {{#unless ../canEditValues}}readonly{{/unless}}>
           <input type="number" data-ls="pet-cost" value="{{cost}}" min="0" step="1" {{#unless ../canEditValues}}readonly{{/unless}}><span>eb</span>
-          {{#if ../editable}}{{> "cpr-hq.lifestyle-template-pick" presetOptions}}{{/if}}
+          {{#if ../editable}}<button type="button" class="ls-pick-btn" data-ls-act="chooseTemplate"><i class="fa-solid fa-list"></i> {{localize "CPRHQ.Lifestyle.template"}}</button>{{/if}}
         </div>
       </div>
     </div>

@@ -607,17 +607,13 @@
 .application.cpr-hq .window-content .ls-bc-list { margin: 4px 0 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--hq-muted); }
 .application.cpr-hq .window-content .ls-bc-list li { margin: 2px 0; line-height: 1.3; }
 .application.cpr-hq .window-content .ls-bc-list i { width: 1.1em; color: var(--hq-cyan); text-align: center; }
-/* "Choose Template": a button that drops a list of Lifestyle templates over the card (template-pick.hbs). */
-.application.cpr-hq .window-content .ls-pick { position: relative; flex: none; }
-.application.cpr-hq .window-content .ls-pick-btn { list-style: none; cursor: pointer; white-space: nowrap; padding: 2px 8px; font-size: 0.8rem;
-  border: 1px solid var(--hq-line); border-radius: 3px; color: var(--hq-cyan); }
-.application.cpr-hq .window-content .ls-pick-btn::-webkit-details-marker { display: none; }
-.application.cpr-hq .window-content .ls-pick-list { position: absolute; z-index: 20; top: calc(100% + 2px); right: 0; min-width: 220px; margin: 0; padding: 4px 0;
-  list-style: none; background: var(--hq-bg); border: 1px solid var(--hq-line); border-radius: 3px; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
-.application.cpr-hq .window-content .ls-pick-list a { display: flex; gap: 12px; justify-content: space-between; padding: 3px 10px; cursor: pointer; color: var(--hq-fg); }
-.application.cpr-hq .window-content .ls-pick-list a:hover { background: var(--hq-line); }
-.application.cpr-hq .window-content .ls-pick-list a.selected { color: var(--hq-cyan); }
-.application.cpr-hq .window-content .ls-pick-cost { color: var(--hq-muted); }
+/* "Template": opens the template dialog (lifestyle.mjs chooseTemplate). */
+.application.cpr-hq .window-content .ls-pick-btn { flex: none; width: auto; white-space: nowrap; padding: 2px 8px; font-size: 0.8rem; line-height: 1.6; color: var(--hq-cyan); }
+.cpr-hq-templates .ls-template-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; max-height: 60vh; overflow-y: auto; }
+.cpr-hq-templates .ls-template { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; height: auto; padding: 6px 10px; text-align: left; line-height: 1.3; }
+.cpr-hq-templates .ls-template-name { font-weight: bold; }
+.cpr-hq-templates .ls-template small { grid-column: 1 / -1; opacity: .75; font-size: 0.8rem; }
+.cpr-hq-templates .ls-template.selected { border-color: var(--color-border-highlight, #ff6400); }
 /* Players read the Lifestyle name and cost; only the GM types them. */
 .application.cpr-hq .window-content .ls-custom input[readonly] { background: transparent; border-color: transparent; }
 /* Pets: tiles of portrait (drop target), name, and Lifestyle name/cost with "Choose Template". */

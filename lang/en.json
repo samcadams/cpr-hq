@@ -736,7 +736,8 @@
       "addPreset": "Add preset",
       "removePreset": "Remove preset",
       "presetName": "Name",
-      "chooseTemplate": "Choose Template"
+      "template": "Template",
+      "templateTitle": "Choose a Lifestyle template"
     },
     "Pets": {
       "title": "Pets",

@@ -83,7 +83,6 @@ Hooks.once("init", () => {
     "cpr-hq.benefit-strip": `${TEMPLATE_ROOT}/partials/benefit-strip.hbs`,
     "cpr-hq.lifestyle-panel": `${TEMPLATE_ROOT}/downtime/panel.hbs`,
     "cpr-hq.lifestyle-card": `${TEMPLATE_ROOT}/downtime/card.hbs`,
-    "cpr-hq.lifestyle-template-pick": `${TEMPLATE_ROOT}/downtime/template-pick.hbs`,
     "cpr-hq.lifestyle-section": `${TEMPLATE_ROOT}/downtime/lifestyle.hbs`,
     "cpr-hq.downtime-section": `${TEMPLATE_ROOT}/downtime/downtime.hbs`,
     "cpr-hq.downtime-timeline": `${TEMPLATE_ROOT}/downtime/timeline.hbs`,

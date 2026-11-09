@@ -346,7 +346,6 @@ export function lifestyleCard(actor) {
     purchased: state.purchased,
     check: state.housing.check ? loc(`CPRHQ.Housing.check.${state.housing.check}`) : "",
     uncomfortable: state.uncomfortable,
-    presetOptions: templateOptions(presets, preset),
     presetDescription: preset?.description ?? "",
     presetDetails: lifestyleDetails(preset),
     lifestyle: state.lifestyle,
@@ -365,9 +364,35 @@ export function lifestyleCard(actor) {
   };
 }
 
-/** The "Choose Template" list: every preset, the one in use marked. */
-function templateOptions(presets, current) {
-  return presets.map(p => ({ id: p.id, name: p.name, cost: formatNumber(p.cost), selected: p === current }));
+/**
+ * The "Template" dialog: every preset with its cost and description, the one in use marked. Resolves to the chosen
+ * preset, or null when closed.
+ */
+async function chooseTemplate(current) {
+  const presets = lifestylePresets();
+  const esc = value => Handlebars.escapeExpression(value ?? "");
+  const rows = presets.map(p => `
+    <li><button type="button" class="ls-template ${p.id === current?.id ? "selected" : ""}" data-preset="${esc(p.id)}">
+      <span class="ls-template-name">${esc(p.name)}</span><span class="ls-template-cost">${formatNumber(p.cost)}eb</span>
+      ${p.description ? `<small>${esc(p.description)}</small>` : ""}
+    </button></li>`).join("");
+  let chosen = null;
+  await foundry.applications.api.DialogV2.wait({
+    classes: ["cpr-hq-dialog", "cpr-hq-templates"],
+    window: { title: loc("CPRHQ.Lifestyle.templateTitle"), icon: "fa-solid fa-utensils" },
+    position: { width: 460 },
+    modal: true,
+    content: `<ul class="ls-template-list">${rows}</ul>`,
+    buttons: [{ action: "cancel", label: loc("Cancel"), icon: "fa-solid fa-xmark" }],
+    rejectClose: false,
+    render: (event, element) => element.querySelector(".ls-template-list").addEventListener("click", ev => {
+      const row = ev.target.closest("[data-preset]");
+      if ( !row ) return;
+      chosen = presets.find(p => p.id === row.dataset.preset) ?? null;
+      event.target.close();
+    })
+  });
+  return chosen;
 }
 
 /** Display data for one pet: same template rules as the owner's Lifestyle. */
@@ -375,8 +400,7 @@ function petCard(pet, presets) {
   const linked = pet.actorUuid ? fromUuidSync(pet.actorUuid) : null;
   return {
     ...pet, img: pet.img || linked?.img || "",
-    charge: formatNumber(pet.cost),
-    presetOptions: templateOptions(presets, matchPreset(pet, presets))
+    charge: formatNumber(pet.cost)
   };
 }
 
@@ -441,12 +465,14 @@ export function activateLifestyleCards(root) {
       const petId = button.closest("[data-ls-pet]")?.dataset.lsPet;
       const pet = petsOf(actor).find(p => p.id === petId);
       switch ( button.dataset.lsAct ) {
-        case "template": {
-          // "Choose Template": the template's name and cost, on the pet in that row or else the character.
-          const preset = lifestylePresets().find(p => p.id === button.dataset.preset);
-          if ( !preset ) return;
-          const values = { description: preset.name, cost: preset.cost };
-          return petId ? updatePet(actor, petId, values) : setLifestyle(actor, values);
+        case "chooseTemplate": {
+          // "Template": the chosen template's name and cost, on the pet in that row or else the character.
+          const current = matchPreset(pet ?? lifestyleState(actor).lifestyle);
+          return chooseTemplate(current).then(preset => {
+            if ( !preset ) return;
+            const values = { description: preset.name, cost: preset.cost };
+            return petId ? updatePet(actor, petId, values) : setLifestyle(actor, values);
+          });
         }
         case "addPet": return addPet(actor);
         case "removePet": return confirmRemovePet(actor, petId);
