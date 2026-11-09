@@ -333,6 +333,9 @@
 .application.hq-sheet .window-content .stacked-form input, .application.hq-sheet .window-content .stacked-form select { background: var(--hq-bg); color: var(--hq-fg); border-color: var(--hq-line); }
 .application.hq-sheet .window-content .hq-description label { color: var(--hq-muted); font-size: 0.8rem; }
 .application.hq-sheet .window-content .hq-description prose-mirror { min-height: 120px; }
+/* CPR forces "form .form-group label" and ".editor-content" to its theme colours with !important (black under Default). */
+.application.hq-sheet .window-content .hq-info .form-group label { color: var(--hq-muted) !important; }
+.application.hq-sheet .window-content .hq-info .editor-content { color: var(--hq-fg) !important; }
 .application.hq-sheet .window-content .hq-json { white-space: pre-wrap; font-size: 0.8rem; background: var(--hq-bg); padding: 8px; border: 1px solid var(--hq-line); }
 
 /* ---------- Journal Directory ---------- */
