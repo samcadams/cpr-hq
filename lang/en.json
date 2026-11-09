@@ -85,7 +85,7 @@
       "logIP": "{field} corrected: {from} → {to}",
       "contentFolder": {
         "name": "Content folder",
-        "hint": "A folder under Data that may hold cpr-hq.json: the books' full Improvement and Lifestyle texts, which the module doesn't ship. Without it the sheet shows short summaries. Reload after adding the file."
+        "hint": "A folder under Data that may hold cpr-hq.json: the books' full Improvement and Lifestyle texts. Without it the sheet shows short summaries. Reload after adding the file."
       },
       "contentFound": {
         "name": "Content file found",
@@ -101,7 +101,7 @@
       },
       "downtimeActivities": {
         "name": "Downtime activities",
-        "hint": "The activities characters can plan in downtime. Edit them with Edit Downtime activities."
+        "hint": "Set-activities available to add to the downtime scheduler"
       },
       "downtimeActivitiesAdded": {
         "name": "New default activities added",
@@ -109,60 +109,60 @@
       },
       "lifestylePresets": {
         "name": "Lifestyle presets",
-        "hint": "The GM's own Lifestyle presets, next to the rulebook's. Edit them with Edit Lifestyle presets."
+        "hint": "Adheres to book presets currently"
       },
       "upkeep": {
         "name": "Gear upkeep (Breaking Your Stuff)",
-        "hint": "Track monthly gear maintenance, Damaged gear and malfunctions."
+        "hint": "Enables the Breaking Your Stuff DLC integration"
       },
       "billAgentPlans": {
-        "name": "Bill Trauma Team and app subscriptions on the Lifestyle bill",
-        "hint": "Off: the Agent module bills them on its own."
+        "name": "Bill the cpr-sam-agent Trauma Team and app subscriptions on the Lifestyle bill",
+        "hint": "If off, the Agent still processes billing on its own, independent of the HQ."
       },
       "rentSplit": {
         "name": "Bill month: starting rent split",
-        "hint": "How the HQ rent is first split between full crew members. You can still change it before sending.",
+        "hint": "How the HQ rent is defaultly split between full crew members",
         "equal": "Equal shares",
-        "first": "All to the first member",
-        "none": "Nothing (fill in by hand)"
+        "first": "All to the first member (arbitrary)",
+        "none": "Fill in by hand"
       },
       "crewEffects": {
         "name": "Crew benefit effects",
-        "hint": "How HQ benefits reach the crew's character sheets as Active Effects.",
+        "hint": "HQ Benefit Active Effects automation",
         "auto": "Automatic",
         "manual": "Manual (Sync benefits button)",
-        "display": "Display only (no effects)"
+        "display": "Display only (no sheet modifiers)"
       },
       "downtimeSystem": {
-        "name": "Downtime system",
-        "hint": "The downtime planner, Past Days, settling rounds and the HQ downtime alert. Off: Lifestyle & Housing only."
+        "name": "Enable Downtime system",
+        "hint": "Enables the downtime planner and settling features"
       },
       "requireFullDay": {
         "name": "Plans must fill every hour",
-        "hint": "A downtime plan can only be submitted once every hour of the day is assigned."
+        "hint": "There's an auto-fill with freetime button visible to PCs"
       },
       "sleepMinimum": {
         "name": "Minimum sleep (hours)",
-        "hint": "Less sleep than this warns, and settling can make the character Fatigued. 0: no short-sleep rule."
+        "hint": "Less sleep than this warns, and settling can make the character Fatigued. Set to 0 to disable short-sleep"
       },
       "defaultSleep": {
         "name": "Default sleep",
-        "hint": "The sleep block new plans start with, as HH:MM-HH:MM (e.g. 22:00-06:00)."
+        "hint": "As HH:MM-HH:MM (e.g. 22:00-06:00)."
       },
       "fatigueOnSettle": {
         "name": "Fatigued on settle",
-        "hint": "The settle dialog starts with Fatigued ticked for characters who slept too little."
+        "hint": "Default. Asks when settling either way."
       },
       "halfwayCheck": {
-        "name": "Halfway check",
+        "name": "Tech Halfway check",
         "hint": "Which Workshop projects stop halfway for a check.",
         "invent": "Inventions only",
         "all": "Every project",
         "none": "None"
       },
       "workshopRoles": {
-        "name": "Workshop roles",
-        "hint": "Roles that get the Workshop, as a comma list (e.g. Tech, Medtech). Empty: Tech."
+        "name": "Workshop Roles",
+        "hint": "Comma Separated. Roles that have access to the Workshop page, defaults to Tech when empty."
       },
       "menu": {
         "editActivities": {
