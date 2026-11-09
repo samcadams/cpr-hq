@@ -1,0 +1,7 @@
+{{!-- "Choose Template": a pop-down list of Lifestyle templates (context: presetOptions). Picking one writes its name and cost (lifestyle.mjs). --}}
+<details class="ls-pick">
+  <summary class="ls-pick-btn"><i class="fa-solid fa-list"></i> {{localize "CPRHQ.Lifestyle.chooseTemplate"}}</summary>
+  <ul class="ls-pick-list">
+    {{#each this}}<li><a data-ls-act="template" data-preset="{{id}}" {{#if selected}}class="selected"{{/if}}><span>{{name}}</span> <span class="ls-pick-cost">{{cost}}eb</span></a></li>{{/each}}
+  </ul>
+</details>

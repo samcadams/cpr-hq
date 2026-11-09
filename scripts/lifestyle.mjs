@@ -14,10 +14,13 @@ import { rule } from "./rules.mjs";
  *  - CPR's own fields: system.lifestyle.lifeStyle {cost, description} and system.lifestyle.housing {cost, description}
  *    (kept in sync so anything reading CPR data sees the right values).
  *  - flags.cpr-hq.housing {id, purchased, uncomfortable}: what CPR has no field for.
+ *  - flags.cpr-hq.pets [{id, name, img, actorUuid, description, cost}]: pets, each with a Lifestyle of its own
+ *    (a template's name and cost, or values the GM typed), billed with the owner's Lifestyle.
  */
 
 export const PRESETS_SETTING = "lifestylePresets";
 const HOUSING_FLAG = "housing";
+const PETS_FLAG = "pets";
 const BAD_SLEEP_FLAG = "badSleep";
 const SYSTEM_ID = "cyberpunk-red-core";
 
@@ -154,12 +157,22 @@ export function lifestyleState(actor) {
   const traumaCharge = billed ? (trauma?.charge ?? 0) : 0;
   const apps = billed ? appsState(actor) : null;
   const appsCharge = apps?.charge ?? 0;
+  const pets = petsOf(actor);
+  const petsCharge = pets.reduce((sum, p) => sum + p.cost, 0);
   return {
     housing, home, purchased, uncomfortable: !!flag.uncomfortable,
     lifestyle: { cost: life.cost ?? 0, description: life.description?.replace(/<[^>]*>/g, "").trim() ?? "" },
-    discount, housingCharge, lifestyleCharge, trauma, traumaCharge, apps, appsCharge,
-    total: housingCharge + lifestyleCharge + traumaCharge + appsCharge
+    discount, housingCharge, lifestyleCharge, trauma, traumaCharge, apps, appsCharge, pets, petsCharge,
+    total: housingCharge + lifestyleCharge + traumaCharge + appsCharge + petsCharge
   };
+}
+
+/** A character's pets: [{id, name, img, actorUuid, description, cost}]. */
+export function petsOf(actor) {
+  return (actor.getFlag(MODULE_ID, PETS_FLAG) ?? []).map(p => ({
+    id: p.id, name: p.name ?? "", img: p.img ?? "", actorUuid: p.actorUuid ?? null,
+    description: p.description ?? "", cost: Math.max(0, Math.floor(Number(p.cost) || 0))
+  }));
 }
 
 /** The GM-approved preset a character's Lifestyle matches (same name and cost), or undefined. */
@@ -218,6 +231,29 @@ export async function setLifestyle(actor, { description, cost }) {
   if ( description !== undefined ) update["system.lifestyle.lifeStyle.description"] = String(description).trim();
   if ( cost !== undefined ) update["system.lifestyle.lifeStyle.cost"] = Math.max(0, Math.floor(Number(cost) || 0));
   await actor.update(update);
+}
+
+function savePets(actor, pets) {
+  return actor.update({ [`flags.${MODULE_ID}.${PETS_FLAG}`]: pets });
+}
+
+/** A new pet on the first template (Kibble). */
+export async function addPet(actor) {
+  const preset = lifestylePresets()[0];
+  await savePets(actor, [...petsOf(actor), {
+    id: foundry.utils.randomID(), name: "", img: "", actorUuid: null, description: preset.name, cost: preset.cost
+  }]);
+}
+
+/** Change one pet: any of name, img, actorUuid, description, cost. */
+export async function updatePet(actor, id, changes) {
+  if ( "description" in changes ) changes.description = String(changes.description).trim();
+  if ( "cost" in changes ) changes.cost = Math.max(0, Math.floor(Number(changes.cost) || 0));
+  await savePets(actor, petsOf(actor).map(p => (p.id === id ? { ...p, ...changes } : p)));
+}
+
+export async function removePet(actor, id) {
+  await savePets(actor, petsOf(actor).filter(p => p.id !== id));
 }
 
 /**
@@ -310,7 +346,7 @@ export function lifestyleCard(actor) {
     purchased: state.purchased,
     check: state.housing.check ? loc(`CPRHQ.Housing.check.${state.housing.check}`) : "",
     uncomfortable: state.uncomfortable,
-    presetOptions: presets.map(p => ({ id: p.id, label: `${p.name} (${formatNumber(p.cost)}eb)`, selected: p === preset })),
+    presetOptions: templateOptions(presets, preset),
     presetDescription: preset?.description ?? "",
     presetDetails: lifestyleDetails(preset),
     lifestyle: state.lifestyle,
@@ -324,10 +360,47 @@ export function lifestyleCard(actor) {
       total: formatNumber(state.total)
     },
     housingNote: (!state.home && state.housing.provided) ? loc("CPRHQ.Housing.providedNote") : "",
-    // Only GM-approved presets are offered; values the GM typed by hand show as their own entry.
-    gmSet: !preset ? `${state.lifestyle.description || "—"} (${formatNumber(state.lifestyle.cost)}eb)` : null,
-    canEditValues: game.user.isGM
+    canEditValues: game.user.isGM,
+    pets: state.pets.map(p => petCard(p, presets))
   };
+}
+
+/** The "Choose Template" list: every preset, the one in use marked. */
+function templateOptions(presets, current) {
+  return presets.map(p => ({ id: p.id, name: p.name, cost: formatNumber(p.cost), selected: p === current }));
+}
+
+/** Display data for one pet: same template rules as the owner's Lifestyle. */
+function petCard(pet, presets) {
+  const linked = pet.actorUuid ? fromUuidSync(pet.actorUuid) : null;
+  return {
+    ...pet, img: pet.img || linked?.img || "",
+    charge: formatNumber(pet.cost),
+    presetOptions: templateOptions(presets, matchPreset(pet, presets))
+  };
+}
+
+/** Pet portrait: drop an Actor (links it, takes its image and, if unnamed, its name) or an image from the file browser. */
+async function onPetDrop(actor, id, event) {
+  const data = TextEditor.getDragEventData(event);
+  if ( data.type === "Actor" ) {
+    const dropped = await fromUuid(data.uuid);
+    if ( !dropped ) return;
+    const pet = petsOf(actor).find(p => p.id === id);
+    return updatePet(actor, id, { actorUuid: dropped.uuid, img: dropped.img, ...(pet?.name ? {} : { name: dropped.name }) });
+  }
+  const src = data.texture?.src ?? data.src;
+  if ( src ) return updatePet(actor, id, { img: src });
+}
+
+async function confirmRemovePet(actor, id) {
+  const pet = petsOf(actor).find(p => p.id === id);
+  const ok = await foundry.applications.api.DialogV2.confirm({
+    window: { title: loc("CPRHQ.Pets.remove") },
+    content: `<p>${game.i18n.format("CPRHQ.Pets.removeConfirm", { name: Handlebars.escapeExpression(pet?.name || loc("CPRHQ.Pets.unnamed")) })}</p>`,
+    rejectClose: false
+  });
+  if ( ok ) return removePet(actor, id);
 }
 
 /**
@@ -346,18 +419,52 @@ export function activateLifestyleCards(root) {
       if ( field === "housing" ) return setHousing(actor, value);
       if ( field === "purchased" ) return setPurchased(actor, value);
       if ( field === "uncomfortable" ) return setUncomfortable(actor, value);
-      if ( field === "preset" ) {
-        const preset = lifestylePresets().find(p => p.id === value);
-        if ( preset ) return setLifestyle(actor, { description: preset.name, cost: preset.cost });
-        return;
-      }
       if ( field === "description" ) return setLifestyle(actor, { description: value });
       if ( field === "cost" ) return setLifestyle(actor, { cost: value });
       // Trauma Team (with the Agent module): a plan or none; GM: lapsed, and who pays for it.
       if ( field === "tt-plan" ) return setTrauma(actor, { plan: value });
       if ( field === "tt-lapsed" ) return setTrauma(actor, { status: value ? "lapsed" : "active" });
       if ( field === "tt-sponsor" ) return setTrauma(actor, { sponsor: value });
+      // Pets: name, or (GM) typed name and cost.
+      const petId = event.target.closest("[data-ls-pet]")?.dataset.lsPet;
+      if ( !petId ) return;
+      if ( field === "pet-name" ) return updatePet(actor, petId, { name: value.trim() });
+      if ( field === "pet-description" ) return updatePet(actor, petId, { description: value });
+      if ( field === "pet-cost" ) return updatePet(actor, petId, { cost: value });
     });
+    // Template and pet buttons use data-ls-act, not data-action, so host applications leave them alone.
+    card.addEventListener("click", event => {
+      const button = event.target.closest("[data-ls-act]");
+      if ( !button ) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const petId = button.closest("[data-ls-pet]")?.dataset.lsPet;
+      const pet = petsOf(actor).find(p => p.id === petId);
+      switch ( button.dataset.lsAct ) {
+        case "template": {
+          // "Choose Template": the template's name and cost, on the pet in that row or else the character.
+          const preset = lifestylePresets().find(p => p.id === button.dataset.preset);
+          if ( !preset ) return;
+          const values = { description: preset.name, cost: preset.cost };
+          return petId ? updatePet(actor, petId, values) : setLifestyle(actor, values);
+        }
+        case "addPet": return addPet(actor);
+        case "removePet": return confirmRemovePet(actor, petId);
+        case "openPet": return fromUuid(pet?.actorUuid).then(a => a?.sheet.render(true));
+        case "petImage": return new FilePicker({
+          type: "image", current: pet?.img ?? "", callback: path => updatePet(actor, petId, { img: path })
+        }).render(true);
+      }
+    });
+    for ( const target of card.querySelectorAll("[data-ls-pet] .ls-pet-img") ) {
+      target.addEventListener("dragover", event => event.preventDefault());
+      target.addEventListener("drop", event => {
+        // Keep the host sheet from also handling the drop (e.g. an Actor dropped on a character sheet).
+        event.preventDefault();
+        event.stopPropagation();
+        onPetDrop(actor, target.closest("[data-ls-pet]").dataset.lsPet, event);
+      });
+    }
   }
 }
 
@@ -367,9 +474,11 @@ export function proposeLifestyleBill(actors) {
     const state = lifestyleState(actor);
     return {
       uuid: actor.uuid, name: actor.name, wealth: actor.system.wealth?.value ?? null,
-      charges: { housing: state.housingCharge, lifestyle: state.lifestyleCharge, trauma: state.traumaCharge, apps: state.appsCharge },
+      charges: { housing: state.housingCharge, lifestyle: state.lifestyleCharge, trauma: state.traumaCharge, apps: state.appsCharge,
+        pets: state.petsCharge },
       tips: { housing: loc(`CPRHQ.Housing.${state.housing.id}`), lifestyle: state.lifestyle.description,
-        trauma: state.trauma?.plan?.name ?? "", apps: appsTip(state.apps) }
+        trauma: state.trauma?.plan?.name ?? "", apps: appsTip(state.apps),
+        pets: state.pets.map(p => `${p.name || loc("CPRHQ.Pets.unnamed")}: ${p.description} (${formatNumber(p.cost)}eb)`).join(", ") }
     };
   });
 }

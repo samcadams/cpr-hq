@@ -575,7 +575,9 @@
 .application.cpr-hq .window-content .ls-card > header img { width: 28px; height: 28px; object-fit: cover; border: none; border-radius: 2px; }
 .application.cpr-hq .window-content .ls-card > header a { cursor: pointer; }
 .application.cpr-hq .window-content .ls-total { font-weight: bold; color: var(--hq-yellow); }
-.application.cpr-hq .window-content .ls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+/* Housing, Lifestyle, Apps and Trauma Team flow into two balanced columns (one when narrow). */
+.application.cpr-hq .window-content .ls-grid { columns: 2 260px; column-gap: 12px; }
+.application.cpr-hq .window-content .ls-grid > .ls-block { break-inside: avoid; margin-bottom: 12px; }
 .application.cpr-hq .window-content .ls-block { display: flex; flex-direction: column; gap: 5px; }
 .application.cpr-hq .window-content .ls-block h4 { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--hq-muted); }
 .application.cpr-hq .window-content .ls-block h4 small { margin-left: auto; color: var(--hq-fg); text-transform: none; letter-spacing: 0; }
@@ -602,10 +604,38 @@
 .application.cpr-hq .window-content .ls-block > * { flex: none; }
 .application.cpr-hq .window-content .ls-explain-text { white-space: pre-line; }
 /* Black Chrome's Lifestyle breakdown (lifestyle.mjs lifestyleDetails). */
-.application.cpr-hq .window-content .ls-bc-list { margin: 4px 0 0; padding: 0; list-style: none; font-size: 0.8rem; }
+.application.cpr-hq .window-content .ls-bc-list { margin: 4px 0 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--hq-muted); }
 .application.cpr-hq .window-content .ls-bc-list li { margin: 2px 0; line-height: 1.3; }
 .application.cpr-hq .window-content .ls-bc-list i { width: 1.1em; color: var(--hq-cyan); text-align: center; }
-.application.cpr-hq .window-content .ls-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* "Choose Template": a button that drops a list of Lifestyle templates over the card (template-pick.hbs). */
+.application.cpr-hq .window-content .ls-pick { position: relative; flex: none; }
+.application.cpr-hq .window-content .ls-pick-btn { list-style: none; cursor: pointer; white-space: nowrap; padding: 2px 8px; font-size: 0.8rem;
+  border: 1px solid var(--hq-line); border-radius: 3px; color: var(--hq-cyan); }
+.application.cpr-hq .window-content .ls-pick-btn::-webkit-details-marker { display: none; }
+.application.cpr-hq .window-content .ls-pick-list { position: absolute; z-index: 20; top: calc(100% + 2px); right: 0; min-width: 220px; margin: 0; padding: 4px 0;
+  list-style: none; background: var(--hq-bg); border: 1px solid var(--hq-line); border-radius: 3px; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
+.application.cpr-hq .window-content .ls-pick-list a { display: flex; gap: 12px; justify-content: space-between; padding: 3px 10px; cursor: pointer; color: var(--hq-fg); }
+.application.cpr-hq .window-content .ls-pick-list a:hover { background: var(--hq-line); }
+.application.cpr-hq .window-content .ls-pick-list a.selected { color: var(--hq-cyan); }
+.application.cpr-hq .window-content .ls-pick-cost { color: var(--hq-muted); }
+/* Players read the Lifestyle name and cost; only the GM types them. */
+.application.cpr-hq .window-content .ls-custom input[readonly] { background: transparent; border-color: transparent; }
+/* Pets: tiles of portrait (drop target), name, and Lifestyle name/cost with "Choose Template". */
+.application.cpr-hq .window-content .ls-pets { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 6px 12px; }
+.application.cpr-hq .window-content .ls-pets > :not(.ls-pet) { grid-column: 1 / -1; }
+.application.cpr-hq .window-content .ls-pets h4 { display: flex; align-items: center; gap: 6px; }
+.application.cpr-hq .window-content .ls-pets h4 .btn-sm { margin-left: auto; width: auto; flex: none; text-transform: none; letter-spacing: 0; }
+.application.cpr-hq .window-content .ls-pet { display: flex; gap: 8px; align-items: flex-start; padding: 6px; border: 1px solid var(--hq-line); border-radius: 3px; }
+.application.cpr-hq .window-content .ls-pet-img { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+  border: 1px dashed var(--hq-line); border-radius: 3px; color: var(--hq-muted); font-size: 1.2rem; overflow: hidden; }
+.application.cpr-hq .window-content .ls-pet-img img { width: 100%; height: 100%; object-fit: cover; border: none; }
+.application.cpr-hq .window-content .ls-pet-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.application.cpr-hq .window-content .ls-pet-head { display: flex; align-items: center; gap: 6px; }
+.application.cpr-hq .window-content .ls-pet-head input { flex: 1; min-width: 0; }
+.application.cpr-hq .window-content .ls-pet-head a { flex: none; cursor: pointer; color: var(--hq-muted); }
+.application.cpr-hq .window-content .ls-pet-cost { flex: none; font-weight: bold; color: var(--hq-yellow); }
+.application.cpr-hq .window-content .ls-pet .ls-custom { flex-wrap: wrap; }
+.application.cpr-hq .window-content .ls-pet .ls-custom input[type="text"] { min-width: 8rem; }
 /* Trauma Team (with the Agent module): Covered / Lapsed beside the heading. */
 .application.cpr-hq .window-content .ls-trauma h4 { display: flex; align-items: center; gap: 6px; }
 .application.cpr-hq .window-content .ls-tt-status { font-weight: bold; }

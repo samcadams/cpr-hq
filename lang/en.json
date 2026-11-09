@@ -633,7 +633,8 @@
       "shortTip": "Not enough eb: balance is now negative",
       "housing": "Housing",
       "trauma": "Trauma Team",
-      "apps": "Apps"
+      "apps": "Apps",
+      "pets": "Pets"
     },
     "Alert": {
       "suspended": "Access to this HQ is lost: its improvements give no benefits until access is restored.",
@@ -724,7 +725,7 @@
       "billButton": "Bill Lifestyle & Housing",
       "billTitle": "Lifestyle & Housing",
       "billReason": "Lifestyle & housing for {month}",
-      "billNote": "Each character's Lifestyle (after HQ discounts), their Housing rent, and (with the Agent module) their paid Trauma Team plan and app subscriptions. Housing at an HQ is billed by the HQ; bought or company-provided housing costs nothing. Edit anything before sending.",
+      "billNote": "Each character's Lifestyle (after HQ discounts), their Housing rent, and (with the Agent module) their paid Trauma Team plan and app subscriptions, and their pets' Lifestyles. Housing at an HQ is billed by the HQ; bought or company-provided housing costs nothing. Edit anything before sending.",
       "totalTip": "What the next Lifestyle & Housing bill charges",
       "discount": "HQ discount: {n}eb",
       "empty": "You don't own a character.",
@@ -735,7 +736,20 @@
       "addPreset": "Add preset",
       "removePreset": "Remove preset",
       "presetName": "Name",
-      "setByGM": "set by GM"
+      "chooseTemplate": "Choose Template"
+    },
+    "Pets": {
+      "title": "Pets",
+      "housing": "Pet Housing",
+      "housingText": "Your pet needs a place to sleep, and that counts towards Housing capacity (CP:R page 377). Mook-level pets don't require an extra bed. Lieutenants take up 1 bed. Mini-boss 2. Boss-level 3 beds. And make sure to check if it's alright with your landlord!",
+      "add": "Add pet",
+      "remove": "Remove pet",
+      "removeConfirm": "Remove {name}? Their Lifestyle is no longer billed.",
+      "unnamed": "Unnamed pet",
+      "name": "Pet name",
+      "none": "No pets.",
+      "imageTip": "Drop an actor or an image here, or click to pick an image",
+      "openActor": "Open the pet's actor"
     },
     "Effects": {
       "folder": "CPR HQ: custom improvement effects",

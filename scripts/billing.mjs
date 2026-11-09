@@ -33,15 +33,16 @@ export const BILL_COLUMNS = {
   housing: "CPRHQ.Bill.housing",
   lifestyle: "CPRHQ.Bill.lifestyle",
   trauma: "CPRHQ.Bill.trauma",
-  apps: "CPRHQ.Bill.apps"
+  apps: "CPRHQ.Bill.apps",
+  pets: "CPRHQ.Bill.pets"
 };
 
 /**
  * The Lifestyle bill's columns: Housing and Lifestyle, Trauma Team with the Agent module, and Apps (subscriptions)
- * while its App Store is on; those two only while the table bills them here (billAgentPlans).
+ * while its App Store is on; those two only while the table bills them here (billAgentPlans). Then Pets (their Lifestyles).
  */
 export const lifestyleBillColumns = () => ["housing", "lifestyle",
-  ...(rule("billAgentPlans") && traumaAgent() ? ["trauma"] : []), ...(rule("billAgentPlans") && appsAgent() ? ["apps"] : [])];
+  ...(rule("billAgentPlans") && traumaAgent() ? ["trauma"] : []), ...(rule("billAgentPlans") && appsAgent() ? ["apps"] : []), "pets"];
 
 /** The month a new bill is for: Simple Calendar's current month, else blank for the GM to fill in. */
 export function billingMonth() {
@@ -203,7 +204,7 @@ export async function sendBill(entry, { month, mode = "deduct", lines }) {
 /**
  * Send a Lifestyle bill (Lifestyle + Housing, and Trauma Team and Apps with the Agent module) for any characters. Doesn't
  * need an HQ.
- * @param {{month: string, mode?: "deduct"|"invoice", lines: {uuid, charges: {lifestyle, housing, trauma?, apps?}}[]}} bill
+ * @param {{month: string, mode?: "deduct"|"invoice", lines: {uuid, charges: {lifestyle, housing, trauma?, apps?, pets}}[]}} bill
  */
 export async function sendLifestyleBill({ month, mode = "deduct", lines }) {
   if ( !game.user.isGM ) return;
