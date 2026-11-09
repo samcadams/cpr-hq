@@ -51,7 +51,7 @@ const loc = key => game.i18n.localize(key);
  *  role: only characters with this Role (lower-case Role name).  requires: {improvement, rank} on an HQ they're crew of.
  *  app: only characters with this app on their Agent (cpr-sam-agent's api.pool.has); hidden without it.
  *  variants: picked after placing (Medical Treatment, Cyberware); each overrides hours, cost, sleep and adds text.
- *  locked: GM-only (In Mission).  mechanic: a hook for later automation ("workshop").
+ *  locked: GM-only (In Mission, which always counts as sleep).  mechanic: a hook for later automation ("workshop").
  * A block remembers its activity and variant ids: {id, activity, variant?, start, length, group?, notes?, detail?}.
  */
 /** Skills the Training activity can focus on. */
@@ -59,7 +59,7 @@ const TRAINING_SKILLS = ["Athletics", "Archery", "Autofire", "Brawling", "Evasio
   "Melee Weapon", "Shoulder Arms"];
 const REST_AFTER = "The remainder of the day must be spent resting or lightly working.";
 export const DEFAULT_ACTIVITIES = [
-  { id: "mission", name: "In Mission", icon: "fa-solid fa-crosshairs", color: "#e0303f", hours: 1, minHours: 1, flexible: true, locked: true },
+  { id: "mission", name: "In Mission", icon: "fa-solid fa-crosshairs", color: "#e0303f", hours: 1, minHours: 1, flexible: true, locked: true, countsAsSleep: true },
   { id: "sleep", name: "Sleep", icon: "fa-solid fa-bed", color: "#4a6fdc", hours: 8, minHours: 1, flexible: true, countsAsSleep: true },
   { id: "freetime", name: "Freetime", icon: "fa-solid fa-mug-hot", color: "#31c6d4", hours: 1, minHours: 1, flexible: true,
     description: "Unplanned time: hanging out, errands, whatever comes up." },
@@ -159,14 +159,14 @@ export async function mergeNewDefaults() {
   await game.settings.set(MODULE_ID, ADDED, [...done, ...todo]);
 }
 
-/** The activity list: the GM's version if saved, else the defaults. "In Mission" and "Sleep" always exist. */
+/** The activity list: the GM's version if saved, else the defaults. "In Mission" and "Sleep" always exist; In Mission counts as sleep. */
 export function activities() {
   const saved = game.settings.get(MODULE_ID, ACTIVITIES);
   // Until the GM arranges them (editor or palette), activities are alphabetical.
   const list = (Array.isArray(saved) && saved.length) ? saved
     : [...DEFAULT_ACTIVITIES].sort((a, b) => a.name.localeCompare(b.name));
   const required = DEFAULT_ACTIVITIES.slice(0, 2).filter(d => !list.some(a => a.id === d.id));
-  return [...required, ...list];
+  return [...required, ...list].map(a => (a.id === "mission") ? { ...a, countsAsSleep: true } : a);
 }
 
 export function activity(id) {
