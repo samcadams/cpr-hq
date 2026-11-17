@@ -1,9 +1,5 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "./constants.mjs";
 import { TABLE_RULES, SETTING_GROUPS } from "./rules.mjs";
-import { activitiesDialog } from "./downtime/editor.mjs";
-import { presetsDialog } from "./apps/downtime.mjs";
-import { upkeepSwitchedOn } from "./upkeep.mjs";
-import { BILLED_BY } from "./trauma.mjs";
 import { isHQ } from "./hq.mjs";
 import { queueSync, crewEffects, removeCrewEffects } from "./effects.mjs";
 
@@ -11,7 +7,7 @@ const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applicat
 
 const loc = key => game.i18n.localize(key);
 
-/** Redraw what a table rule can change: every open cpr-hq window (HQ sheets, Downtime, Workshop) and actor sheet. */
+/** Redraw what a table rule can change: every open cpr-hq window (HQ sheets, Downtime) and actor sheet. */
 const redraw = foundry.utils.debounce(() => {
   for ( const app of foundry.applications.instances.values() ) {
     if ( app.rendered && (app.options.classes?.includes("cpr-hq") || (app.document instanceof Actor)) ) app.render();
@@ -34,33 +30,13 @@ async function offerRemoveEffects() {
   ui.notifications.info("CPRHQ.Chip.removed", { localize: true });
 }
 
-/**
- * Per-rule onChange (key -> fn(value)), on every client; each redraws after. Agent billing is per client, so
- * every client hands it over (or back: null lets the Agent bill again).
- */
+/** Per-rule onChange (key -> fn(value)), on every client; each redraws after. */
 const ON_CHANGE = {
-  upkeep: on => on && upkeepSwitchedOn(),
-  billAgentPlans: on => {
-    const module = game.modules.get("cpr-sam-agent");
-    const agent = module?.active ? module.api : null;
-    agent?.trauma?.handOffBilling?.(on ? BILLED_BY : null);
-    agent?.subscriptions?.handOffBilling?.(on ? BILLED_BY : null);
-  },
   crewEffects: mode => {
     if ( mode === "auto" ) for ( const entry of game.journal ) if ( isHQ(entry) ) queueSync(entry);
     if ( mode === "display" ) return offerRemoveEffects();
   }
 };
-
-/** A Configure Settings button that opens one of the module's dialogs instead of a window of its own. */
-function launcher(open) {
-  return class extends ApplicationV2 {
-    async render() {
-      open();
-      return this;
-    }
-  };
-}
 
 /** The settings, grouped in setup order, labels localized now. */
 function settingsGroups() {
@@ -124,8 +100,6 @@ export function registerTableSettings() {
     name: `CPRHQ.Settings.menu.${key}.name`, label: `CPRHQ.Settings.menu.${key}.label`,
     hint: `CPRHQ.Settings.menu.${key}.hint`, icon, type, restricted: true
   });
-  menu("editActivities", "fa-solid fa-list-check", launcher(activitiesDialog));
-  menu("editPresets", "fa-solid fa-house-user", launcher(presetsDialog));
   menu("tableRules", "fa-solid fa-scale-balanced", TableRulesApp);
 
   for ( const [key, rule] of Object.entries(TABLE_RULES) ) {

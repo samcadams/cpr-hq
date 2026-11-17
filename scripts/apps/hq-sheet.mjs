@@ -6,8 +6,6 @@ import {
   awardIPDialog, settingsDialog, customImprovementDialog, confirmDialog, reducedRentDialog, teamMemberDialog,
   logEntryDialog, billDialog, pageDialog
 } from "./dialogs.mjs";
-import { lifestyleActors } from "../lifestyle.mjs";
-import { lifestyleBillDialog, presetsDialog } from "./downtime.mjs";
 import {
   removeVehicle, stockGarage, tryEscape, removePrisoner, setImprovedTeamMember, workstationView
 } from "../facilities.mjs";
@@ -22,11 +20,9 @@ import {
   resetImprovementText
 } from "../improvements.mjs";
 import { currentDateLabel, dateLabelAt } from "../calendar.mjs";
-import { unsettled, DAY } from "../downtime/model.mjs";
-import { holdRender } from "../downtime/timeline.mjs";
+import { downtimeApi } from "../downtime-hq.mjs";
 import { formatNumber } from "../utils.mjs";
 import { syncHQ } from "../effects.mjs";
-import { rule } from "../rules.mjs";
 
 const { HandlebarsApplicationMixin, DocumentSheetV2 } = foundry.applications.api;
 
@@ -69,9 +65,6 @@ export default class HQJournalSheet extends HandlebarsApplicationMixin(DocumentS
       toggleTextEdit: HQJournalSheet.#onToggleTextEdit,
       resetText: HQJournalSheet.#onResetText,
       openItem: HQJournalSheet.#onOpenItem,
-      openActor: HQJournalSheet.#onOpenActor,
-      billLifestyle: HQJournalSheet.#onBillLifestyle,
-      managePresets: HQJournalSheet.#onManagePresets,
       syncBenefits: HQJournalSheet.#onSyncBenefits,
       removeVehicle: HQJournalSheet.#onRemoveVehicle,
       tryEscape: HQJournalSheet.#onTryEscape,
@@ -125,7 +118,7 @@ export default class HQJournalSheet extends HandlebarsApplicationMixin(DocumentS
   /** @override */
   render(options, _options) {
     // Wait while a Downtime timeline bar is being dragged (see holdRender).
-    if ( holdRender(this, options) ) return Promise.resolve(this);
+    if ( downtimeApi()?.holdRender(this, options) ) return Promise.resolve(this);
     return super.render(options, _options);
   }
 
@@ -181,8 +174,9 @@ export default class HQJournalSheet extends HandlebarsApplicationMixin(DocumentS
   /** The date the world's downtime is settled to; days since then still need a downtime round. */
   #dateContext() {
     // Unapplied time shows once it's at least a day (a round can only cover whole days); not without downtime.
-    const { seconds, start } = unsettled();
-    const heldLabel = (seconds >= DAY) && rule("downtimeSystem") ? dateLabelAt(start) : null;
+    const api = downtimeApi();
+    const { seconds, start } = api?.enabled() ? api.unsettled() : { seconds: 0, start: null };
+    const heldLabel = api && (seconds >= api.DAY) ? dateLabelAt(start) : null;
     return {
       dateLabel: heldLabel ?? currentDateLabel(),
       datePending: heldLabel ? formatSpan(seconds) : null,
@@ -518,20 +512,6 @@ export default class HQJournalSheet extends HandlebarsApplicationMixin(DocumentS
   /** The crew panel's lifestyle line opens the Downtime/Lifestyle tab. */
   static #onEditLifestyle() {
     this.changeTab("downtime", PAGE_GROUP);
-  }
-
-  static async #onOpenActor(event, target) {
-    const actor = await fromUuid(target.closest("[data-ls-actor]")?.dataset.lsActor);
-    actor?.sheet.render(true);
-  }
-
-  static #onBillLifestyle() {
-    const actors = this.hq.crew.filter(m => !m.teamMember).map(m => fromUuidSync(m.uuid)).filter(a => a?.type === "character");
-    return lifestyleBillDialog(lifestyleActors({ actors }));
-  }
-
-  static #onManagePresets() {
-    return presetsDialog();
   }
 
   /** GM, crewEffects "manual": write this HQ's crew benefit effects to the sheets now. */

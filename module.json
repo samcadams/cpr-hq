@@ -2,7 +2,7 @@
   "id": "cpr-hq",
   "title": "CPR HQ",
   "description": "Crew Headquarters for Cyberpunk RED, based on the No Place Like Home DLC. A Journal Entry with a custom sheet tracks HQ IP, Improvements and Upgrades, and the crew benefits they grant.",
-  "version": "1.2.0",
+  "version": "3.0.0",
   "license": "LICENSE",
   "authors": [
     {
@@ -45,13 +45,21 @@
       {
         "id": "socketlib",
         "type": "module"
+      },
+      {
+        "id": "cpr-sam-pclife",
+        "type": "module",
+        "reason": "Downtime (2.2.0), Lifestyle & Housing with its bill (2.1.0), the Tech Workshop (2.0.0) and gear upkeep (1.3.0) moved there; CPR HQ adds its HQ Workshops' bench slots and card, HQ-gated activities, Training slots, the Downtime section, where tenants live and the Morale Boost discount, and charges HQ rent through its billing.",
+        "compatibility": {
+          "minimum": "0.5.0"
+        }
       }
     ],
     "recommends": [
       {
         "id": "cpr-sam-agent",
         "type": "module",
-        "reason": "The Agent phone: bills as BangMe! invoices, Trauma Team and app subscriptions on the Lifestyle bill, app downtime activities, Crew Notes on the phone.",
+        "reason": "The Agent phone: HQ rent bills as BangMe! invoices, Crew Notes on the phone.",
         "compatibility": {
           "minimum": "1.2.0"
         }

@@ -2,8 +2,7 @@ import { MODULE_ID } from "./constants.mjs";
 import { updateHQ } from "./hq.mjs";
 import { calendarActive } from "./calendar.mjs";
 import { billingMonth } from "./billing.mjs";
-import { currentRound, unsettled } from "./downtime/model.mjs";
-import { rule } from "./rules.mjs";
+import { downtimeApi } from "./downtime-hq.mjs";
 
 /**
  * Alert registry. Features register alerts; the sheet shows every alert whose check returns something.
@@ -93,14 +92,15 @@ export function registerCoreAlerts({ billDialog }) {
     gmOnly: true,
     order: 20,
     check: () => {
-      if ( !rule("downtimeSystem") ) return null;
-      const round = currentRound();
+      const api = downtimeApi();
+      if ( !api?.enabled() ) return null;
+      const round = api.currentRound();
       if ( round ) return {
         level: "info", icon: "fa-solid fa-hourglass-half",
         text: game.i18n.format(round.status === "open" ? "CPRHQ.Alert.downtimeOpen" : "CPRHQ.Alert.downtimePlanning", { n: round.days }),
         actions: [{ name: "open", label: "CPRHQ.Alert.openDowntime" }]
       };
-      const { days, seconds } = unsettled();
+      const { days, seconds } = api.unsettled();
       if ( !days ) return null;
       return {
         level: "action", icon: "fa-solid fa-hourglass-half",

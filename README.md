@@ -1,7 +1,8 @@
 # CPR HQ: crew headquarters for Cyberpunk RED
 
 Crew Headquarters for Cyberpunk RED, based on the No Place Like Home DLC. Requires Foundry VTT v12,
-Cyberpunk RED Core 0.92.4+ and [socketlib](https://foundryvtt.com/packages/socketlib).
+Cyberpunk RED Core 0.92.4+, [socketlib](https://foundryvtt.com/packages/socketlib) and
+[Sam's CPR PC Lifestyle Mechanics](../cpr-sam-pclife) 0.5.0+.
 
 ## HQ sheet
 
@@ -19,20 +20,28 @@ Journal Entry). The sheet tracks:
 
 ## Downtime and Lifestyle
 
-One window for each character's downtime schedule and monthly Lifestyle bill. Drag activities from
-the palette onto the days; the GM settles the round. Healing, Humanity and costs are shown for the
-GM to apply. Tech work hours go to the Tech's Workshop.
+Downtime (2.2.0) and Lifestyle & Housing with its bill (2.1.0) moved to
+[Sam's CPR PC Lifestyle Mechanics](../cpr-sam-pclife). CPR HQ adds its side: HQ-gated activities, Training Area
+slots and Practice, where tenants live, the Morale Boost discount, the HQ sheet's Downtime section, and the HQs'
+unapplied time, reset when a round settles. Since 3.0.0 call that module's api (`openDowntime`, `downtime`,
+`lifestyle`, `upkeep`, `panels`) and listen to its hooks (`cpr-sam-pclife.downtimeSettled`, `.billed`); CPR HQ no
+longer forwards them. The old cpr-hq data is kept as a rollback copy.
+
+Gear upkeep (Breaking Your Stuff) moved to
+[Sam's CPR PC Lifestyle Mechanics](../cpr-sam-pclife) (cpr-sam-pclife) in 1.3.0. With it active and its upkeep on,
+the **Gear Maintenance** activity books hours on the items that need it; without it the activity is hidden. Your
+gear's old upkeep data is kept; use that module's `api.upkeep`.
 
 The monthly "not billed yet" reminder needs [Simple Calendar](https://foundryvtt.com/packages/foundryvtt-simple-calendar).
 
 ## Tech Workshop
 
-Opened from the **Workshop** button on Tech character sheets, or the HQ's Workshop page. Techs
-propose Fabricate, Invent, Upgrade and Repair projects, and the GM approves them. Approved projects
-go on the bench and use the hours from downtime Tech work (a day of work is 8 or 16 hours, a module setting). An HQ
-Workshop adds bench slots. Rolls use CPR's own Role Ability roll, and the GM decides each result
-with Succeed or Fail. Projects are rows you can sort and filter; click one for its details. The
-Designs view lists finished inventions and fabrications, with Fabricate again to make another.
+The Tech Workshop moved to [Sam's CPR PC Lifestyle Mechanics](../cpr-sam-pclife) in 2.0.0, which CPR HQ now
+requires. A Tech works without an HQ on a one-slot bench; CPR HQ adds a bench slot per rank of the best HQ
+Workshop the Tech is full crew of (on an HQ they can reach), shows that Workshop beside the bench (the GM buys or
+upgrades it there), and gives the HQ a Workshop page with its crew's Techs and their projects. Settling downtime
+banks each Tech's Workshop-activity hours. The old Workshop data is kept; use that module's `api.openPCLife(actor,
+"workshop")` and `api.panels.workshop`.
 
 ## Agent integration
 
@@ -47,9 +56,6 @@ In Configure Settings → CPR HQ (GM only, the whole world), in setup order:
   window and Lifestyle & Housing.
 - **Table rules** groups the rules your table may want differently. Every default is how the module
   has always worked.
-  - *Upkeep*: **Gear upkeep** (Breaking Your Stuff) on or off. Off: no upkeep status on gear, no
-    Gear Maintenance activity, no malfunctions. Natural-1 malfunctions and neglect only count while
-    it's on.
   - *Billing*: **Bill Trauma Team and app subscriptions** on the Lifestyle bill (with the Agent
     module; off hands their billing back to the Agent), and the **rent split** the Bill month dialog
     starts with: equal, all to the first crew member, or none (you fill it in).
@@ -59,8 +65,6 @@ In Configure Settings → CPR HQ (GM only, the whole world), in setup order:
   - *Downtime*: the whole **Downtime system** (off: no planner, Past Days or settling; Lifestyle &
     Housing stay), **every hour must be planned** before submitting, the **short-sleep** hours (0 =
     no rule), the **default sleep** (e.g. `22:00-06:00`) and whether settling ticks **Fatigued**.
-  - *Workshop*: the **work day** (8 or 16 h), which projects get the **halfway Maker check**
-    (inventions, every project, or none), and the **Workshop roles** (comma list, default `tech`).
 - **Content folder** for the full Improvement texts (below).
 
 ## Macros
@@ -73,13 +77,13 @@ Entries named "Soul and the New Machine" (a page per Role) and "Getting it Done"
 "Solo: Combat Awareness" and so on); without them they stay plain text. From your own macros:
 
 ```js
-const api = game.modules.get("cpr-hq").api;
-api.openDowntime();       // GM: every player character. Player: your own character.
-api.openWorkshop(actor);  // A Tech's Workshop window
+const life = game.modules.get("cpr-sam-pclife").api;
+life.openDowntime();                 // GM: every player character. Player: your own character.
+life.openPCLife(actor, "workshop");  // A Tech's Workshop
 ```
 
 Modules can add their own HQ sheet pages with `api.registerSection` (or the `cpr-hq.registerSections`
-hook). Settling downtime fires `cpr-hq.downtimeSettled` and, for each HQ, `cpr-hq.applyTime`.
+hook). Settling downtime fires, for each HQ, `cpr-hq.applyTime`.
 
 ## Full Improvement texts
 

@@ -2,7 +2,7 @@ import { MODULE_ID } from "../constants.mjs";
 import { getHQ, updateHQ } from "../hq.mjs";
 import { HQ_MODES, HQ_STATUSES } from "../data/hq-model.mjs";
 import { saveCustomImprovement } from "../improvements.mjs";
-import { proposeBill, billingMonth, sendBill, BILL_COLUMNS, billNotes, invoiceAgent } from "../billing.mjs";
+import { proposeBill, sendBill, billNotes, pclifeBilling } from "../billing.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 
@@ -305,68 +305,13 @@ export async function logEntryDialog(entry) {
   await updateHQ(entry, {}, { log: { type: data.type, text, delta: data.delta?.trim() ?? "" } });
 }
 
-/**
- * GM: review a bill before sending. Every amount can be edited and anyone left out. With BangMe! it can go out as
- * invoices instead of deducting.
- * @param {object} config
- * @param {string} config.title
- * @param {string} [config.note]     Hint shown above the table
- * @param {string[]} config.columns  Keys of BILL_COLUMNS
- * @param {{uuid, name, wealth, charges: object, tips?: object}[]} config.lines
- * @returns {Promise<{month: string, mode: "deduct"|"invoice", lines: {uuid, charges: object}[]}|null>}
- */
-export async function billReviewDialog({ title, note, columns, lines }) {
-  const rows = lines.map((l, i) => `
-    <tr>
-      <td><input type="checkbox" name="lines.${i}.include" checked></td>
-      <td>${esc(l.name)}<input type="hidden" name="lines.${i}.uuid" value="${l.uuid}">
-        ${l.wealth !== null ? `<br><small>${game.i18n.format("CPRHQ.Bill.wealth", { eb: l.wealth })}</small>` : ""}</td>
-      ${columns.map(c => `<td><input type="number" name="lines.${i}.charges.${c}" value="${l.charges[c] ?? 0}" min="0" step="1"
-        ${l.tips?.[c] ? `data-tooltip="${esc(l.tips[c])}"` : ""}></td>`).join("")}
-    </tr>`).join("");
-
-  const data = await promptForm({
-    title,
-    icon: "fa-solid fa-file-invoice-dollar",
-    label: loc("CPRHQ.Bill.send"),
-    buttonIcon: "fa-solid fa-paper-plane",
-    width: 420 + (columns.length * 100),
-    content: `
-      <div class="form-group">
-        <label>${loc("CPRHQ.Bill.month")}</label>
-        <div class="form-fields"><input type="text" name="month" value="${esc(billingMonth())}" required></div>
-      </div>
-      ${invoiceAgent() ? `<div class="form-group">
-        <label>${loc("CPRHQ.Bill.mode")}</label>
-        <div class="form-fields"><select name="mode">
-          <option value="deduct">${loc("CPRHQ.Bill.modeDeduct")}</option>
-          <option value="invoice" selected>${loc("CPRHQ.Bill.modeInvoice")}</option>
-        </select></div>
-      </div>` : ""}
-      ${note ? `<p class="hint">${note}</p>` : ""}
-      <table class="cpr-hq-bill-table">
-        <thead><tr><th></th><th>${loc("CPRHQ.Bill.member")}</th>${columns.map(c => `<th>${loc(BILL_COLUMNS[c])}</th>`).join("")}</tr></thead>
-        <tbody>${rows}</tbody>
-      </table>`
-  });
-  if ( !data ) return null;
-  const month = data.month?.trim();
-  if ( !month ) {
-    ui.notifications.warn("CPRHQ.Bill.noMonth", { localize: true });
-    return null;
-  }
-  const chosen = Object.values(data.lines ?? {}).filter(l => l.include)
-    .map(l => ({ uuid: l.uuid, charges: Object.fromEntries(columns.map(c => [c, Math.max(0, Math.floor(Number(l.charges?.[c]) || 0))])) }));
-  return chosen.length ? { month, mode: data.mode || "deduct", lines: chosen } : null;
-}
-
 /** GM: review and send an HQ's rent bill (split equally between the full crew). */
 export async function billDialog(entry) {
   if ( !game.user.isGM ) return;
   const hq = getHQ(entry);
   const lines = proposeBill(hq);
   if ( !lines.length ) return ui.notifications.warn("CPRHQ.Bill.noCrew", { localize: true });
-  const bill = await billReviewDialog({
+  const bill = await pclifeBilling().review({
     title: game.i18n.format("CPRHQ.Bill.title", { hq: entry.name }),
     // The bill also reminds the crew of monthly rolls they make themselves (Morale Boost Humanity).
     note: [game.i18n.format("CPRHQ.Bill.rentNote", { rent: hq.effectiveRent, n: lines.length }),

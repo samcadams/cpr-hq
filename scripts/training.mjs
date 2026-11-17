@@ -14,6 +14,8 @@ import { skillKeys } from "./effects.mjs";
  */
 
 const FLAG = "practice";
+/** Downtime (rounds, settled history) lives in Sam's CPR PC Lifestyle Mechanics. */
+const PCLIFE = "cpr-sam-pclife";
 const SYSTEM_ID = "cyberpunk-red-core";
 const TRAINING = "training";
 
@@ -103,7 +105,7 @@ function warnNoArea(actor, skills) {
 /** A settled round: each character's last Training with a skill chosen is their Practice. */
 async function onSettled(round, actors) {
   for ( const actor of actors ) {
-    const entry = (actor.getFlag(MODULE_ID, "downtimeHistory") ?? []).findLast(r => r.roundId === round.id);
+    const entry = (actor.getFlag(PCLIFE, "downtimeHistory") ?? []).findLast(r => r.roundId === round.id);
     const block = (entry?.blocks ?? []).filter(b => (b.activity === TRAINING) && practiceSkills(b.detail).length)
       .sort((a, b) => a.start - b.start).at(-1);
     if ( !block ) continue;
@@ -123,6 +125,6 @@ async function onAwardIP(entry) {
 
 /** Register the hooks that start Practice (on the GM who settles) and end it (on the GM who awards). */
 export function registerTrainingHooks() {
-  Hooks.on(`${MODULE_ID}.downtimeSettled`, (round, actors) => onSettled(round, actors));
+  Hooks.on(`${PCLIFE}.downtimeSettled`, (round, actors) => onSettled(round, actors));
   Hooks.on(`${MODULE_ID}.awardIP`, entry => onAwardIP(entry));
 }

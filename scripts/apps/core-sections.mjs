@@ -6,11 +6,10 @@ import { improvementViews, improvementView, getDefinition } from "../improvement
 import { crewViews, addCrew } from "../crew.mjs";
 import { activeBenefits, memberBenefits, benefitChips, isCrewWide, isFullCrew } from "../benefits.mjs";
 import { garageViews, addVehicle, lockupViews, lockupCapacity, addPrisoner } from "../facilities.mjs";
-import { lifestyleActors, activateLifestyleCards } from "../lifestyle.mjs";
-import { lifestylePanelContext } from "./downtime.mjs";
-import { activateDowntime, newDowntimeUI } from "../downtime/ui.mjs";
+import { lifestyleActors } from "../lifestyle.mjs";
+import { downtimeApi } from "../downtime-hq.mjs";
 import { canAddPage } from "../socket.mjs";
-import { workshopContext, activateWorkshop, newWorkshopUI, crewTechs } from "../workshop/ui.mjs";
+import { workshopApi, crewTechs } from "../workshop.mjs";
 import { rule } from "../rules.mjs";
 
 const IMP_FILTERS = ["all", "installed", "available", "custom"];
@@ -267,13 +266,14 @@ export function registerCoreSections() {
       const def = getDefinition(context.hq, "workshop");
       context.facility = def ? sheet._detailView(context.hq, def) : null;
       context.textEditing = sheet.textEditing === "workshop";
-      const ui = sheet.sectionState("workshop", newWorkshopUI());
+      const api = workshopApi();
+      const ui = sheet.sectionState("workshop", api?.newUI() ?? {});
       const techs = crewTechs(context.hq);
       // Players start on their own Tech.
       if ( !techs.some(a => a.uuid === ui.actorUuid) ) ui.actorUuid = (techs.find(a => a.isOwner && !game.user.isGM) ?? techs[0])?.uuid ?? null;
       context.wsTechs = techs.map(a => ({ uuid: a.uuid, name: a.name, img: a.img, active: a.uuid === ui.actorUuid }));
       const actor = ui.actorUuid ? fromUuidSync(ui.actorUuid) : null;
-      context.workshopPanel = actor ? { ...workshopContext(actor, ui), inHQ: true } : { empty: game.i18n.localize("CPRHQ.Workshop.noCrewTech") };
+      context.workshopPanel = (actor && api) ? { ...api.context(actor, ui), inHQ: true } : { empty: game.i18n.localize("CPRHQ.Workshop.noCrewTech") };
     },
     onRender(element, sheet) {
       const ui = sheet.sectionState("workshop");
@@ -285,7 +285,7 @@ export function registerCoreSections() {
           rerender();
         });
       }
-      activateWorkshop(element, ui, rerender);
+      workshopApi()?.activate(element, ui, rerender);
     }
   });
 
@@ -333,22 +333,26 @@ export function registerCoreSections() {
     }
   });
 
+  /** The crew's characters (not Team Members). */
+  const crewCharacters = hq => hq.crew.filter(m => !m.teamMember).map(m => fromUuidSync(m.uuid)).filter(a => a?.type === "character");
+
   registerSection({
     id: "downtime",
     region: "center",
     label: "CPRHQ.Section.downtime",
     icon: "fa-solid fa-hourglass-half",
     order: 30,
-    // The same panel as the standalone Downtime/Lifestyle window, for this crew's characters.
+    // The same panel as pclife's Downtime/Lifestyle window, for this crew's characters.
     template: `${TEMPLATE_ROOT}/sections/downtime.hbs`,
     prepareContext(context, sheet) {
-      const actors = context.hq.crew.filter(m => !m.teamMember).map(m => fromUuidSync(m.uuid)).filter(a => a?.type === "character");
-      const ui = sheet.sectionState("downtime", newDowntimeUI());
-      context.lifestylePanel = lifestylePanelContext(lifestyleActors({ actors }), { scope: "hq", ui });
+      const api = downtimeApi();
+      const ui = sheet.sectionState("downtime", api?.newUI());
+      context.lifestylePanel = api?.context(lifestyleActors({ actors: crewCharacters(context.hq) }), { scope: "hq", ui }) ?? null;
     },
     onRender(element, sheet) {
-      activateLifestyleCards(element);
-      activateDowntime(element, sheet.sectionState("downtime"), () => sheet.render({ parts: ["center"] }));
+      // The Lifestyle bill is for the crew (Team Members aren't billed).
+      downtimeApi()?.activate(element, sheet.sectionState("downtime"), () => sheet.render({ parts: ["center"] }),
+        () => lifestyleActors({ actors: crewCharacters(sheet.hq) }));
     }
   });
 

@@ -5,7 +5,7 @@
   "type": "script",
   "scope": "global",
   "img": "icons/svg/clockwork.svg",
-  "command": "// Opens CPR HQ's Downtime/Lifestyle window.\n// GM: every player character. Player: your own character.\ngame.modules.get(\"cpr-hq\")?.api?.openDowntime();",
+  "command": "// Opens the Downtime/Lifestyle window (Sam's CPR PC Lifestyle Mechanics).\n// GM: every player character. Player: your own character.\ngame.modules.get(\"cpr-sam-pclife\")?.api?.openDowntime();",
   "author": null,
   "folder": null,
   "sort": 0,
