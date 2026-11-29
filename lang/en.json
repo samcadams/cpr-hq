@@ -519,6 +519,7 @@
       "downtime": "{span} since the last downtime: schedule a downtime round.",
       "downtimePlanning": "Downtime round ({n} days) is being planned.",
       "downtimeOpen": "Downtime round ({n} days) is open for players.",
+      "downtimeOver": "Downtime round has reached its end: settle it.",
       "openDowntime": "Open Downtime"
     },
     "Time": {
@@ -607,7 +608,7 @@
       "cleared": "Practice ended for {n} character(s)."
     },
     "Downtime": {
-      "logSettled": "Downtime settled: {n} day(s)"
+      "logSettled": "Downtime settled: {span}"
     },
     "Workshop": {
       "noCrewTech": "No Techs in this crew.",

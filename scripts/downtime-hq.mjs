@@ -3,6 +3,7 @@ import { isHQ, getHQ, updateHQ } from "./hq.mjs";
 import { currentTimestamp } from "./calendar.mjs";
 import { CATALOGUE } from "./data/improvements.mjs";
 import { practiceSlots, clearPractice } from "./training.mjs";
+import { formatSpan } from "./alerts.mjs";
 
 /**
  * Downtime lives in Sam's CPR PC Lifestyle Mechanics (T301). Here: the HQ side of it, through pclife's
@@ -51,11 +52,12 @@ async function missionIP() {
 
 /** GM, on settling: HQs get the time for their facilities. */
 async function onSettled(round) {
-  const seconds = round.days * 86400;
+  // The hours the round covered (rounds opened before PC Life's downtime weeks: whole days).
+  const seconds = (Number.isFinite(round.startAt) && Number.isFinite(round.endAt)) ? round.endAt - round.startAt : round.days * 86400;
   for ( const entry of game.journal ) {
     if ( !isHQ(entry) || getHQ(entry).status === "destroyed" ) continue;
     await updateHQ(entry, { calendar: { pending: 0, since: null } }, {
-      log: { type: "facility", text: game.i18n.format("CPRHQ.Downtime.logSettled", { n: round.days }) }
+      log: { type: "facility", text: game.i18n.format("CPRHQ.Downtime.logSettled", { span: formatSpan(seconds) }) }
     });
     /** Facilities that bank time (Workshop, Lockup, Studio) listen for this. */
     Hooks.callAll(`${MODULE_ID}.applyTime`, entry, seconds);

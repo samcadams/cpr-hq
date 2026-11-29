@@ -95,6 +95,12 @@ export function registerCoreAlerts({ billDialog }) {
       const api = downtimeApi();
       if ( !api?.enabled() ) return null;
       const round = api.currentRound();
+      // The clock reached the end of an open round: settle it.
+      if ( round?.status === "open" && api.roundOver?.(round) ) return {
+        level: "action", icon: "fa-solid fa-flag-checkered",
+        text: game.i18n.localize("CPRHQ.Alert.downtimeOver"),
+        actions: [{ name: "open", label: "CPRHQ.Alert.openDowntime" }]
+      };
       if ( round ) return {
         level: "info", icon: "fa-solid fa-hourglass-half",
         text: game.i18n.format(round.status === "open" ? "CPRHQ.Alert.downtimeOpen" : "CPRHQ.Alert.downtimePlanning", { n: round.days }),

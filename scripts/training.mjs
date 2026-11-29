@@ -102,17 +102,21 @@ function warnNoArea(actor, skills) {
   });
 }
 
-/** A settled round: each character's last Training with a skill chosen is their Practice. */
+/**
+ * A settled round: each character's last Training with a skill chosen is their Practice. Under pclife's Banked hours
+ * rule (entry.bank.training), only a round that filled the Training bank starts it.
+ */
 async function onSettled(round, actors) {
   for ( const actor of actors ) {
     const entry = (actor.getFlag(PCLIFE, "downtimeHistory") ?? []).findLast(r => r.roundId === round.id);
+    if ( entry?.bank?.[TRAINING] && !entry.bank[TRAINING].completions ) continue;
     const block = (entry?.blocks ?? []).filter(b => (b.activity === TRAINING) && practiceSkills(b.detail).length)
       .sort((a, b) => a.start - b.start).at(-1);
     if ( !block ) continue;
     const skills = practiceSkills(block.detail);
     const access = trainingAccess(actor);
     if ( !access ) await warnNoArea(actor, skills);
-    else await setPractice(actor, skills.slice(0, practiceSlots(actor)), entry.start + (entry.days * 86400), access.entry);
+    else await setPractice(actor, skills.slice(0, practiceSlots(actor)), entry.endAt ?? (entry.start + (entry.days * 86400)), access.entry);
   }
 }
 
