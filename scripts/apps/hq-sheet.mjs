@@ -361,7 +361,7 @@ export default class HQJournalSheet extends HandlebarsApplicationMixin(DocumentS
   static async #onEditImage(event, target) {
     if ( !this.isEditable ) return;
     const current = this.hq.profile.img;
-    const picker = new FilePicker({
+    const picker = new foundry.applications.apps.FilePicker.implementation({
       type: "image",
       current,
       callback: path => updateHQ(this.document, { profile: { img: path } })

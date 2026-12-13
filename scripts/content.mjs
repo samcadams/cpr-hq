@@ -59,7 +59,7 @@ async function rescan() {
   let found = false;
   if ( folder ) {
     try {
-      found = hasContentFile(folder, (await FilePicker.browse("data", folder)).files ?? []);
+      found = hasContentFile(folder, (await foundry.applications.apps.FilePicker.implementation.browse("data", folder)).files ?? []);
     } catch {
       // No such folder: not found
     }

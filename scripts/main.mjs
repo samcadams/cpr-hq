@@ -44,7 +44,7 @@ function registerSettings() {
 Hooks.once("ready", contentReady);
 
 Hooks.once("init", () => {
-  DocumentSheetConfig.registerSheet(JournalEntry, MODULE_ID, HQJournalSheet, {
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(JournalEntry, MODULE_ID, HQJournalSheet, {
     label: "CPRHQ.SheetLabel",
     makeDefault: false
   });
@@ -54,7 +54,7 @@ Hooks.once("init", () => {
   registerWorkshopHooks();
   registerEffectHooks();
   registerCoreAlerts({ billDialog });
-  loadTemplates({
+  foundry.applications.handlebars.loadTemplates({
     "cpr-hq.pips": `${TEMPLATE_ROOT}/partials/pips.hbs`,
     "cpr-hq.imp-card": `${TEMPLATE_ROOT}/partials/imp-card.hbs`,
     "cpr-hq.imp-detail": `${TEMPLATE_ROOT}/partials/imp-detail.hbs`,
@@ -102,8 +102,8 @@ Hooks.on("renderJournalDirectory", (app, html) => {
     }
   }
 
-  for ( const li of root.querySelectorAll("li.directory-item[data-document-id]") ) {
-    if ( !isHQ(game.journal.get(li.dataset.documentId)) ) continue;
+  for ( const li of root.querySelectorAll("li.directory-item[data-entry-id]") ) {
+    if ( !isHQ(game.journal.get(li.dataset.entryId)) ) continue;
     li.classList.add("cpr-hq-entry");
     const name = li.querySelector(".document-name, .entry-name");
     if ( name && !name.querySelector(".cpr-hq-icon") ) {
@@ -112,8 +112,8 @@ Hooks.on("renderJournalDirectory", (app, html) => {
   }
 });
 
-Hooks.on("getJournalDirectoryEntryContext", (app, options) => {
-  const entryFor = li => game.journal.get((li[0] ?? li).dataset.documentId);
+Hooks.on("getJournalEntryContextOptions", (app, options) => {
+  const entryFor = li => game.journal.get(li.dataset.entryId);
   options.push({
     name: "CPRHQ.ConvertToHQ",
     icon: `<i class="fa-solid fa-building"></i>`,

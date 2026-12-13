@@ -12,7 +12,7 @@ const redraw = foundry.utils.debounce(() => {
   for ( const app of foundry.applications.instances.values() ) {
     if ( app.rendered && (app.options.classes?.includes("cpr-hq") || (app.document instanceof Actor)) ) app.render();
   }
-  for ( const app of Object.values(ui.windows) ) if ( app instanceof ActorSheet ) app.render();
+  for ( const app of Object.values(ui.windows) ) if ( app instanceof foundry.appv1.sheets.ActorSheet ) app.render();
 }, 100);
 
 /** Display only: the active GM may clear the crew benefit effects already on sheets (Training Practice stays). */

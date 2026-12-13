@@ -25,7 +25,7 @@ async function promptForm({ title, icon, content, label, buttonIcon, width = 400
     modal: true,
     ok: {
       label, icon: buttonIcon,
-      callback: (event, button) => new FormDataExtended(button.form).object
+      callback: (event, button) => new foundry.applications.ux.FormDataExtended(button.form).object
     }
   });
   return data ? foundry.utils.expandObject(data) : null;
@@ -188,7 +188,7 @@ export async function customImprovementDialog(entry, existing) {
     },
     ok: {
       label: loc("CPRHQ.Save"), icon: "fa-solid fa-floppy-disk",
-      callback: (event, button) => foundry.utils.expandObject(new FormDataExtended(button.form).object)
+      callback: (event, button) => foundry.utils.expandObject(new foundry.applications.ux.FormDataExtended(button.form).object)
     }
   });
   if ( !data ) return;

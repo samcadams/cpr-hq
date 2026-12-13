@@ -92,7 +92,7 @@ export function playerBenefits(hq) {
 function acceptDrop(element, type, handler) {
   element.addEventListener("dragover", event => event.preventDefault());
   element.addEventListener("drop", async event => {
-    const data = TextEditor.getDragEventData(event);
+    const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
     if ( data?.type !== type ) return;
     event.preventDefault();
     event.stopPropagation();
@@ -115,7 +115,7 @@ export function registerCoreSections() {
     template: `${TEMPLATE_ROOT}/sections/info.hbs`,
     async prepareContext(context, sheet) {
       const hq = context.hq;
-      context.descriptionHTML = await TextEditor.enrichHTML(hq.profile.description, {
+      context.descriptionHTML = await foundry.applications.ux.TextEditor.implementation.enrichHTML(hq.profile.description, {
         secrets: sheet.document.isOwner,
         relativeTo: sheet.document
       });
