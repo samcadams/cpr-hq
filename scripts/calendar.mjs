@@ -3,12 +3,14 @@
  */
 
 export const SC_ID = "foundryvtt-simple-calendar";
+/** Simple Calendar Reborn: the Foundry 13 fork, same API. */
+export const SC_REBORN_ID = "foundryvtt-simple-calendar-reborn";
 
 /** Hook fired by Simple Calendar whenever the date/time changes. */
 export const SC_DATE_HOOK = "simple-calendar-date-time-change";
 
 export function calendarActive() {
-  return !!(game.modules.get(SC_ID)?.active && globalThis.SimpleCalendar?.api);
+  return !!([SC_ID, SC_REBORN_ID].some(id => game.modules.get(id)?.active) && globalThis.SimpleCalendar?.api);
 }
 
 /** Current in-game date as Simple Calendar displays it, e.g. "March 14, 2045". */
