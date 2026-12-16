@@ -166,7 +166,7 @@ export async function customImprovementDialog(entry, existing) {
       <p class="hint">${loc("CPRHQ.Custom.tiersHint")}</p>`,
     rejectClose: false,
     modal: true,
-    render: (event, element) => {
+    render: (event, { element }) => {
       const list = element.querySelector(".custom-tiers");
       // Renumber names and labels after adding/removing so tiers stay in order.
       const renumber = () => {
