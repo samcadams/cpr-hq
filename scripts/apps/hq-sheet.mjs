@@ -133,6 +133,13 @@ export default class HQJournalSheet extends HandlebarsApplicationMixin(DocumentS
     return game.user.isGM || !this.hq.isFaction;
   }
 
+  /**
+   * v13 disables every form field (tab buttons included) when the sheet isn't editable. Players view HQs they
+   * don't own; the templates and actions check editability themselves, as they did on v12.
+   * @override
+   */
+  _toggleDisabled(disabled) {}
+
   _visibleSections(region, hq = this.hq) {
     const ctx = { hq, document: this.document, user: game.user, sheet: this };
     return getSections(region).filter(s => s.visible(ctx));
